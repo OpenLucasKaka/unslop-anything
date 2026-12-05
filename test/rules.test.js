@@ -228,6 +228,8 @@ const hostile = [
   ["gradient-text", "kotlin", repeat("(brush=Brush.aGradient", 400000)],
   ["gradient-text", "swift", repeat("LinearGradient(", 200000)],
   ["gradient-text", "swift", repeat("LinearGradient().mask(", 400000)],
+  ["gradient-text", "kotlin", repeat("a. ", 200000)],
+  ["gradient-text", "kotlin", repeat("a .\n ", 200000)],
   ["unverified-claim", "js", repeat("★★★★★ ", 300000)],
   ["unverified-claim", "js", '"' + repeat("★★★★★ ", 300000)],
   ["unverified-claim", "js", repeat('"★★★★★" ', 300000)],
