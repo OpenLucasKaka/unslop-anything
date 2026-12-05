@@ -2347,7 +2347,7 @@ const rules = [
     stacks: null,
     message: "Gradient-filled text.",
     fix: "Emphasize with weight or size from the type scale, in a solid theme color.",
-    find({ code }) {
+    find({ code, stack }) {
       const hits = [];
       const re = /<MaskedView|\bShaderMask\s*\(|\.foregroundStyle\(\s*(?:LinearGradient|\.linearGradient)|\.foregroundStyle\([^)]*Gradient|background-clip:\s*text|-webkit-background-clip:\s*text|(?<![\w$-])["']?(?:WebkitBackgroundClip|backgroundClip|-webkit-background-clip)["']?\s*:\s*["'`]text["'`]|\bbg-clip-text\b|\bforeground\s*:\s*\(?\s*Paint\(\s*\)(?:\s*\.\.(?!shader\b)\w+\s*=(?:[ \t]*\r?\n\s*(?=\S))?(?:[^;\n(),.\s]|[ \t]+(?!\s|\.\.)|\.(?!\.))*?(?:\((?:[^()]|\([^()]*\))*\)(?:[^;\n(),.\s]|[ \t]+(?!\s|\.\.)|\.(?!\.))*?)*?)*?\s*\.\.shader\s*=\s*\(?\s*(?:const\s+)?(?:\w+\.)?(?:(?:Linear|Radial|Sweep)Gradient\b|Gradient\.(?:linear|radial|sweep)\b)/;
       for (const m of matches(re, code)) hits.push(m.index);
@@ -2356,6 +2356,12 @@ const rules = [
       // are plain gradient surfaces, not text, so they stay with slop-gradient.
       for (const m of matches(/brush\s*=\s*Brush\.\w+Gradient/, code)) {
         if (isTextBrush(code, m.index)) hits.push(m.index);
+      }
+      // Android Views (#623): a gradient shader set on a TextView's paint,
+      // titleView.paint.shader = LinearGradient(...). A custom View's own
+      // paint.shader (no receiver, or this.) draws a surface, not text.
+      if (stack === "kotlin") {
+        for (const m of matches(/(?<![\w$.@])(?:\w+(?:\?|!!)?\.)*?(?!this\b)\w+(?:\?|!!)?\.paint\.shader\s*=\s*(?:\w+\.)*(?:Linear|Radial|Sweep)Gradient\s*\(/, code)) hits.push(m.index);
       }
       // Issue #577: a gradient brush kept in a val (often inside remember { }) and passed by name.
       const gradientVals = [...matches(/\bval\s+(\w+)(?:\s*:\s*[^=\n]{1,100})?\s*=\s*(?:remember\s*\{\s*)?Brush\.\w+Gradient\b/, code)];
