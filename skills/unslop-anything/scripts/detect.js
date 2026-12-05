@@ -2361,7 +2361,7 @@ const rules = [
       // titleView.paint.shader = LinearGradient(...). A custom View's own
       // paint.shader (no receiver, or this.) draws a surface, not text.
       if (stack === "kotlin") {
-        for (const m of matches(/(?<![\w$.@])(?:\w+(?:\?|!!)?\.)*?(?!this\b)\w+(?:\?|!!)?\.paint\.shader\s*=\s*(?:\w+\.)*(?:Linear|Radial|Sweep)Gradient\s*\(/, code)) hits.push(m.index);
+        for (const m of matches(/(?<![\w$.@])(?:\w+(?:\?|!!)?\s*\.\s*)*?(?!this\b)\w+(?:\?|!!)?\s*\.\s*paint\s*\.\s*shader\s*=\s*(?:\w+\.)*(?:Linear|Radial|Sweep)Gradient\s*\(/, code)) hits.push(m.index);
       }
       // Issue #577: a gradient brush kept in a val (often inside remember { }) and passed by name.
       const gradientVals = [...matches(/\bval\s+(\w+)(?:\s*:\s*[^=\n]{1,100})?\s*=\s*(?:remember\s*\{\s*)?Brush\.\w+Gradient\b/, code)];
